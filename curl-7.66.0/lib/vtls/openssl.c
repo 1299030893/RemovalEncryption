@@ -200,12 +200,14 @@
 #endif
 
 #if (OPENSSL_VERSION_NUMBER >= 0x10100000L)
-/* up2date versions of OpenSSL maintain the default reasonably secure without
- * breaking compatibility, so it is better not to override the default by curl
+/*
+ * 对于 OpenSSL >= 1.1.0：默认排除 CHACHA20-POLY1305 族（TLS 1.1/1.2 名称），
+ * 以满足“禁止 CHACHA”合规需求；其余维持 OpenSSL 默认。
  */
-#define DEFAULT_CIPHER_SELECTION NULL
+#define DEFAULT_CIPHER_SELECTION \
+  "DEFAULT:!CHACHA20-POLY1305:!ECDHE-RSA-CHACHA20-POLY1305:!ECDHE-ECDSA-CHACHA20-POLY1305"
 #else
-/* ... but it is not the case with old versions of OpenSSL */
+/* 旧版 OpenSSL 不包含 CHACHA 套件，此处沿用历史安全基线。 */
 #define DEFAULT_CIPHER_SELECTION \
   "ALL:!EXPORT:!EXPORT40:!EXPORT56:!aNULL:!LOW:!RC4:@STRENGTH"
 #endif
@@ -2669,6 +2671,10 @@ static CURLcode ossl_connect_step1(struct connectdata *conn, int sockindex)
 #ifdef HAVE_SSL_CTX_SET_CIPHERSUITES
   {
     char *ciphers13 = SSL_CONN_CONFIG(cipher_list13);
+    const char *default_ciphers13 =
+      "TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256"; /* 禁用 CHACHA，允许 AES */
+    if(!ciphers13)
+      ciphers13 = (char *)default_ciphers13;
     if(ciphers13) {
       if(!SSL_CTX_set_ciphersuites(BACKEND->ctx, ciphers13)) {
         failf(data, "failed setting TLS 1.3 cipher suite: %s", ciphers13);
