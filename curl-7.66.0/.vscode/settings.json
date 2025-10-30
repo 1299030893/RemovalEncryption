@@ -1,0 +1,32 @@
+{
+    "files.associations": {
+        "format": "c",
+        "xstring": "c",
+        "xutility": "c",
+        "xlocale": "c",
+        "initializer_list": "c",
+        "utility": "c",
+        "iosfwd": "c",
+        "xlocbuf": "c",
+        "exception": "c",
+        "memory": "c",
+        "charconv": "c",
+        "xmemory": "c",
+        "atomic": "c",
+        "bit": "c",
+        "compare": "c",
+        "cstddef": "c",
+        "iterator": "c",
+        "limits": "c",
+        "system_error": "c",
+        "type_traits": "c",
+        "xiosbase": "c",
+        "xlocmon": "c",
+        "xloctime": "c",
+        "tuple": "cpp",
+        "xtr1common": "cpp",
+        "locale": "cpp",
+        "xlocmes": "cpp",
+        "xlocnum": "cpp"
+    }
+}
